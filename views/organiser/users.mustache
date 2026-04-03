@@ -1,0 +1,63 @@
+{{> head}}
+{{> header}}
+
+<h1>Users &amp; organisers</h1>
+
+{{#queryErr}}
+<p class="alert error">{{queryErr}}</p>
+{{/queryErr}}
+
+<h2>Add staff account</h2>
+<form class="stack-form" method="post" action="/organiser/users">
+  <label>Name <input type="text" name="name" required /></label>
+  <label>Email <input type="email" name="email" required /></label>
+  <label>Password (min 8 characters) <input type="password" name="password" required /></label>
+  <label>Role
+    <select name="role">
+      <option value="organiser">Organiser</option>
+      <option value="instructor">Instructor</option>
+    </select>
+  </label>
+  <button class="btn primary" type="submit">Create account</button>
+</form>
+
+<h2>All accounts</h2>
+<table class="table">
+  <thead>
+    <tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr>
+  </thead>
+  <tbody>
+    {{#users}}
+    <tr>
+      <td>{{name}}</td>
+      <td>{{email}}</td>
+      <td>
+        {{#isSelf}}
+          {{role}}
+        {{/isSelf}}
+        {{^isSelf}}
+        <form class="inline-form" method="post" action="/organiser/users/{{id}}/role">
+          <select name="role">
+            <option value="student" {{#roleStudent}}selected{{/roleStudent}}>student</option>
+            <option value="instructor" {{#roleInstructor}}selected{{/roleInstructor}}>instructor</option>
+            <option value="organiser" {{#roleOrganiser}}selected{{/roleOrganiser}}>organiser</option>
+          </select>
+          <button class="btn" type="submit">Update</button>
+        </form>
+        {{/isSelf}}
+      </td>
+      <td>
+        {{^isSelf}}
+        <form class="inline-form" method="post" action="/organiser/users/{{id}}/delete" onsubmit="return confirm('Remove this user permanently?');">
+          <button class="btn danger" type="submit">Remove</button>
+        </form>
+        {{/isSelf}}
+      </td>
+    </tr>
+    {{/users}}
+  </tbody>
+</table>
+
+<p><a href="/organiser">← Dashboard</a></p>
+
+{{> footer}}

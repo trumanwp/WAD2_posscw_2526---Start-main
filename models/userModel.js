@@ -1,6 +1,5 @@
-
 // models/userModel.js
-import { usersDb } from './_db.js';
+import { usersDb } from "./_db.js";
 
 export const UserModel = {
   async create(user) {
@@ -11,6 +10,16 @@ export const UserModel = {
   },
   async findById(id) {
     return usersDb.findOne({ _id: id });
-  }
+  },
+  async list() {
+    return usersDb.find({}).sort({ email: 1 });
+  },
+  async update(id, patch) {
+    await usersDb.update({ _id: id }, { $set: patch });
+    return this.findById(id);
+  },
+  async remove(id) {
+    await usersDb.remove({ _id: id }, {});
+    return { removed: true };
+  },
 };
-``

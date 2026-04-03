@@ -1,13 +1,25 @@
 <header class="site-header">
-  <div class="wrap">
-    🧘 Yoga Studio
-    <nav>
-      <a> hrefs</a>
+  <div class="wrap header-inner">
+    <a class="brand" href="/">Yoga &amp; Mindfulness Studio</a>
+    <nav class="nav">
+      <a href="/about">About</a>
+      <a href="/courses">Courses</a>
+      {{#isOrganiser}}
+      <a href="/organiser">Organiser</a>
+      {{/isOrganiser}}
     </nav>
-    {{#user}}
     <div class="user">
-      Signed in as <strong>{{ name }}</strong>
+      {{#isLoggedIn}}
+      <span class="muted">Signed in as <strong>{{user.name}}</strong></span>
+      <form class="inline-form" method="post" action="/logout">
+        <button class="btn link" type="submit">Sign out</button>
+      </form>
+      {{/isLoggedIn}}
+      {{^isLoggedIn}}
+      <a class="btn" href="/login">Sign in</a>
+      <a class="btn primary" href="/register">Register</a>
+      {{/isLoggedIn}}
     </div>
-    {{/user}}
   </div>
 </header>
+<main class="wrap content">

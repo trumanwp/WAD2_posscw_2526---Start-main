@@ -1,0 +1,32 @@
+{{> head}}
+{{> header}}
+
+<h1>Create an account</h1>
+
+{{#error}}
+<p class="alert error">{{error}}</p>
+{{/error}}
+
+<form class="stack-form" method="post" action="/register">
+  <label>
+    Full name
+    <input type="text" name="name" value="{{form.name}}" required autocomplete="name" />
+  </label>
+  <label>
+    Email
+    <input type="email" name="email" value="{{form.email}}" required autocomplete="email" />
+  </label>
+  <label>
+    Password (min 8 characters)
+    <input type="password" name="password" required autocomplete="new-password" />
+  </label>
+  <label>
+    Confirm password
+    <input type="password" name="password2" required autocomplete="new-password" />
+  </label>
+  <button class="btn primary" type="submit">Register</button>
+</form>
+
+<p class="muted">Already registered? <a href="/login">Sign in</a></p>
+
+{{> footer}}

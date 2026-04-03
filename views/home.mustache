@@ -1,19 +1,20 @@
-
 {{> head}}
 {{> header}}
-<h1>Upcoming Courses</h1>
+
+<h1>Upcoming courses</h1>
+<p class="lead muted">Browse our current and upcoming yoga and mindfulness programmes.</p>
 
 <div class="cards">
   {{#courses}}
   <article class="card">
-    <h2>/courses/{{title}}</a></h2>
+    <h2><a href="/courses/{{id}}">{{title}}</a></h2>
     <p class="muted">
       Level: {{level}} • Type: {{type}} {{#allowDropIn}}• Drop-in OK{{/allowDropIn}}
     </p>
     <p>{{description}}</p>
-    <p class="muted">Dates: {{startDate}}  {{endDate}}</p>
+    <p class="muted">Dates: {{startDate}} – {{endDate}}</p>
     <p class="muted">Next session: {{nextSession}} • Sessions: {{sessionsCount}}</p>
-    <p>/courses/View &amp; Book</a></p>
+    <p><a class="btn primary" href="/courses/{{id}}">View &amp; book</a></p>
   </article>
   {{/courses}}
 
@@ -23,4 +24,3 @@
 </div>
 
 {{> footer}}
-``

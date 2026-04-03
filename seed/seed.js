@@ -9,24 +9,36 @@ import {
 import { CourseModel } from "../models/courseModel.js";
 import { SessionModel } from "../models/sessionModel.js";
 import { UserModel } from "../models/userModel.js";
+import { hashPassword } from "../utils/auth.js";
 
 const iso = (d) => new Date(d).toISOString();
 
+const STUDIO = "Riverside Wellness Centre, 12 Meadow Lane, Edinburgh EH1 1AA";
+
+/** Windows + NeDB: parallel persistence renames often hit EPERM; run one store at a time. */
+const pause = () =>
+  process.platform === "win32"
+    ? new Promise((r) => setTimeout(r, 50))
+    : Promise.resolve();
+
+async function compactDb(db) {
+  if (typeof db.compactDatafile === "function") {
+    await db.compactDatafile();
+  } else if (db.persistence?.compactDatafile) {
+    await db.persistence.compactDatafile();
+  }
+}
+
 async function wipeAll() {
-  // Remove all documents to guarantee a clean seed
-  await Promise.all([
-    usersDb.remove({}, { multi: true }),
-    coursesDb.remove({}, { multi: true }),
-    sessionsDb.remove({}, { multi: true }),
-    bookingsDb.remove({}, { multi: true }),
-  ]);
-  // Compact files so you’re not looking at stale data on disk
-  await Promise.all([
-    usersDb.persistence.compactDatafile(),
-    coursesDb.persistence.compactDatafile(),
-    sessionsDb.persistence.compactDatafile(),
-    bookingsDb.persistence.compactDatafile(),
-  ]);
+  const stores = [usersDb, coursesDb, sessionsDb, bookingsDb];
+  for (const db of stores) {
+    await db.remove({}, { multi: true });
+    await pause();
+  }
+  for (const db of stores) {
+    await compactDb(db);
+    await pause();
+  }
 }
 
 async function ensureDemoStudent() {
@@ -36,9 +48,23 @@ async function ensureDemoStudent() {
       name: "Fiona",
       email: "fiona@student.local",
       role: "student",
+      passwordHash: hashPassword("fiona-demo-pass"),
     });
   }
   return student;
+}
+
+async function ensureOrganiser() {
+  let org = await UserModel.findByEmail("organiser@studio.local");
+  if (!org) {
+    org = await UserModel.create({
+      name: "Studio Organiser",
+      email: "organiser@studio.local",
+      role: "organiser",
+      passwordHash: hashPassword("organiser-demo-pass"),
+    });
+  }
+  return org;
 }
 
 async function createWeekendWorkshop() {
@@ -57,6 +83,8 @@ async function createWeekendWorkshop() {
     instructorId: instructor._id,
     sessionIds: [],
     description: "Two days of breath, posture alignment, and meditation.",
+    location: STUDIO,
+    defaultPriceGbp: 18,
   });
 
   const base = new Date("2026-01-10T09:00:00"); // Sat 9am
@@ -70,6 +98,9 @@ async function createWeekendWorkshop() {
       endDateTime: iso(end),
       capacity: 20,
       bookedCount: 0,
+      priceGbp: 18,
+      location: STUDIO,
+      description: `Workshop session ${i + 1} of 5`,
     });
     sessions.push(s);
   }
@@ -95,6 +126,8 @@ async function createWeeklyBlock() {
     instructorId: instructor._id,
     sessionIds: [],
     description: "Progressive sequences building strength and flexibility.",
+    location: STUDIO,
+    defaultPriceGbp: 14,
   });
 
   const first = new Date("2026-02-02T18:30:00"); // Monday 6:30pm
@@ -108,6 +141,9 @@ async function createWeeklyBlock() {
       endDateTime: iso(end),
       capacity: 18,
       bookedCount: 0,
+      priceGbp: 14,
+      location: STUDIO,
+      description: `Week ${i + 1} — guided vinyasa`,
     });
     sessions.push(s);
   }
@@ -144,6 +180,9 @@ async function run() {
   console.log("Creating demo student…");
   const student = await ensureDemoStudent();
 
+  console.log("Creating organiser…");
+  const organiser = await ensureOrganiser();
+
   console.log("Creating weekend workshop…");
   const w = await createWeekendWorkshop();
 
@@ -153,7 +192,11 @@ async function run() {
   await verifyAndReport();
 
   console.log("\n✅ Seed complete.");
-  console.log("Student ID           :", student._id);
+  console.log("Student (fiona@student.local / fiona-demo-pass) :", student._id);
+  console.log(
+    "Organiser (organiser@studio.local / organiser-demo-pass) :",
+    organiser._id
+  );
   console.log(
     "Workshop course ID   :",
     w.course._id,

@@ -1,4 +1,3 @@
-
 {{> head}}
 {{> header}}
 
@@ -9,38 +8,73 @@
   </p>
   <p>{{course.description}}</p>
   <p class="muted">Dates: {{course.startDate}} – {{course.endDate}}</p>
+  {{#course.location}}<p class="muted">Venue: {{course.location}}</p>{{/course.location}}
 
   <section>
     <h2>Book the full course</h2>
-   <form action="/courses/{{course.id}}/book" method="post">  <!-- If you add CSRF later: <input type="hidden" name="_csrf" value="{{csrfToken}}"> -->
-      <input type="hidden" name="userId" value="{{user._id}}">
+    {{#canBook}}
+    <form action="/courses/{{course.id}}/book" method="post">
+      <input type="hidden" name="quick" value="1" />
       <button class="btn primary" type="submit">Book full course</button>
     </form>
+    {{/canBook}}
+    {{^canBook}}
+      {{#isLoggedIn}}
+        {{#isOrganiser}}
+        <p class="muted">Organiser accounts cannot place bookings. Please use a student account to book classes.</p>
+        {{/isOrganiser}}
+        {{^isOrganiser}}
+        <p class="muted"><a href="/login">Sign in</a> to book.</p>
+        {{/isOrganiser}}
+      {{/isLoggedIn}}
+      {{^isLoggedIn}}
+      <p class="muted"><a href="/login?next=/courses/{{course.id}}">Sign in</a> or <a href="/register">register</a> to book.</p>
+      {{/isLoggedIn}}
+    {{/canBook}}
+    <p class="muted">Want to review details first? <a href="/courses/{{course.id}}/book">Confirm full-course booking</a> (includes terms).</p>
   </section>
 
   <section>
-    <h2>Sessions</h2>
+    <h2>Classes</h2>
     <table class="table">
       <thead>
-        <tr><th>Start</th><th>End</th><th>Capacity</th><th>Booked</th><th>Remaining</th><th></th></tr>
+        <tr>
+          <th>Start</th>
+          <th>End</th>
+          <th>Description</th>
+          <th>Location</th>
+          <th>Price</th>
+          <th>Capacity</th>
+          <th>Booked</th>
+          <th>Remaining</th>
+          <th></th>
+        </tr>
       </thead>
       <tbody>
         {{#sessions}}
         <tr>
           <td>{{start}}</td>
           <td>{{end}}</td>
+          <td>{{description}}</td>
+          <td>{{location}}</td>
+          <td>{{price}}</td>
           <td>{{capacity}}</td>
           <td>{{booked}}</td>
           <td>{{remaining}}</td>
           <td>
+            {{#../canBook}}
             {{#../course.allowDropIn}}
-            <form method="postook
-              <button class="btn" type="submit" {{#isFull}}disabled{{/isFull}}>Book this session</button>
+            <form method="post" action="/sessions/{{id}}/book">
+              <button class="btn" type="submit" {{#isFull}}disabled{{/isFull}}>Book this class</button>
             </form>
             {{/../course.allowDropIn}}
             {{^../course.allowDropIn}}
               <span class="muted">Drop-ins disabled</span>
             {{/../course.allowDropIn}}
+            {{/../canBook}}
+            {{^../canBook}}
+              <span class="muted">—</span>
+            {{/../canBook}}
           </td>
         </tr>
         {{/sessions}}

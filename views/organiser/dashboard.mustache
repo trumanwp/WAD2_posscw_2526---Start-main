@@ -1,0 +1,26 @@
+{{> head}}
+{{> header}}
+
+<h1>Organiser dashboard</h1>
+<p class="muted"><a href="/organiser/users">Manage users &amp; organisers</a></p>
+
+<h2>Courses</h2>
+<p><a class="btn primary" href="/organiser/courses/new">Add course</a></p>
+
+<table class="table">
+  <thead>
+    <tr><th>Title</th><th>Type</th><th>Classes</th><th></th></tr>
+  </thead>
+  <tbody>
+    {{#courses}}
+    <tr>
+      <td>{{title}}</td>
+      <td>{{type}}</td>
+      <td>{{sessionsCount}}</td>
+      <td><a href="/organiser/courses/{{id}}">Manage</a></td>
+    </tr>
+    {{/courses}}
+  </tbody>
+</table>
+
+{{> footer}}

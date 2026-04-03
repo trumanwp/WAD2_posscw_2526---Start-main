@@ -1,0 +1,21 @@
+{{> head}}
+{{> header}}
+
+<h1>{{title}}</h1>
+<p class="muted">Course: {{course.title}}</p>
+
+<form class="stack-form" method="post" action="{{action}}">
+  <input type="hidden" name="courseId" value="{{course.id}}" />
+
+  <label>Start <input type="datetime-local" name="startDateTime" value="{{session.startDateTime}}" required /></label>
+  <label>End <input type="datetime-local" name="endDateTime" value="{{session.endDateTime}}" required /></label>
+  <label>Capacity <input type="number" name="capacity" min="1" value="{{session.capacity}}" required /></label>
+  <label>Price (GBP) <input type="number" step="0.01" min="0" name="priceGbp" value="{{session.priceGbp}}" /></label>
+  <label>Location (optional override) <input type="text" name="location" value="{{session.location}}" /></label>
+  <label>Class description <textarea name="description" rows="3" placeholder="Optional">{{session.description}}</textarea></label>
+
+  <button class="btn primary" type="submit">Save</button>
+  <a class="btn" href="/organiser/courses/{{course.id}}">Cancel</a>
+</form>
+
+{{> footer}}

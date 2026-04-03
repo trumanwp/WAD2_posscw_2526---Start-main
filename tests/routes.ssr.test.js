@@ -1,5 +1,6 @@
+import { describe, test, expect, beforeAll } from "vitest";
 import request from "supertest";
-import { app } from "../index.js";
+import { app } from "../app.js";
 import { resetDb, seedMinimal } from "./helpers.js";
 
 describe("SSR view routes", () => {
@@ -45,6 +46,6 @@ describe("SSR view routes", () => {
     const res = await request(app).get(`/sessions/${sessionId}/book`);
     expect(res.status).toBe(200);
     expect(res.headers["content-type"]).toMatch(/html/);
-    expect(res.text).toMatch(/Confirm Session Booking|Book Session/i);
+    expect(res.text).toMatch(/Confirm class booking/i);
   });
 });

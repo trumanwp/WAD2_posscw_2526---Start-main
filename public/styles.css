@@ -2,7 +2,7 @@
     --ink: #222;
     --muted: #666;
     --bg: #fff;
-    --brand: #6b7;
+    --brand: #3d7a5c;
     --line: #eee;
 }
 
@@ -35,6 +35,14 @@ body {
     margin-top: 2rem;
 }
 
+.header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+}
+
 .site-header .brand {
     font-weight: 700;
     color: var(--ink);
@@ -42,7 +50,7 @@ body {
     margin-right: 1rem;
 }
 
-nav a {
+.nav a {
     margin-right: 1rem;
     color: var(--ink);
     text-decoration: none;
@@ -50,6 +58,102 @@ nav a {
 
 .user {
     margin-left: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.content {
+    padding-bottom: 2rem;
+}
+
+.lead {
+    font-size: 1.05rem;
+}
+
+.prose h2 {
+    margin-top: 1.5rem;
+}
+
+.stack-form {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 420px;
+}
+
+.stack-form label {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.stack-form input,
+.stack-form textarea,
+.stack-form select {
+    font: inherit;
+    padding: 0.4rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+
+.field.checkbox,
+label.checkbox {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+}
+
+.alert.error {
+    color: #8b0000;
+    background: #fff5f5;
+    border: 1px solid #f3cccc;
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+}
+
+.btn.danger {
+    border-color: #c66;
+    color: #900;
+}
+
+.btn.link {
+    background: transparent;
+    border: none;
+    padding: 0.25rem 0.5rem;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.btn.link.danger {
+    color: #900;
+}
+
+.inline-form {
+    display: inline;
+}
+
+.inline-danger {
+    display: inline;
+    margin-left: 0.5rem;
+}
+
+.filter-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.75rem;
+    align-items: end;
+}
+
+.filter-form label {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.pagination {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-top: 1rem;
 }
 
 .cards {
@@ -107,25 +211,4 @@ nav a {
 
 .filters {
     margin: 1rem 0;
-}
-
-.filter-form {
-    .filter-form {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 0.75rem;
-        align-items: end;
-    }
-
-    .filter-form label {
-        display: grid;
-        gap: 0.25rem;
-    }
-
-    .pagination {
-        display: flex;
-        gap: 0.5rem;
-        align-items: center;
-        margin-top: 1rem;
-    }
 }

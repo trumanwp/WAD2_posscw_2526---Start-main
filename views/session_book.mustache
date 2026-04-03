@@ -1,0 +1,25 @@
+{{> head}}
+{{> header}}
+
+<article>
+  <h1>Confirm class booking</h1>
+  <p class="muted">{{course.title}}</p>
+  <dl class="kv">
+    <dt>Starts</dt><dd>{{session.start}}</dd>
+    <dt>Ends</dt><dd>{{session.end}}</dd>
+    <dt>Location</dt><dd>{{session.location}}</dd>
+    <dt>Price</dt><dd>{{session.price}}</dd>
+    <dt>Places left</dt><dd>{{session.remaining}}</dd>
+  </dl>
+
+  {{#session.isFull}}
+  <p class="muted">This class is currently full — you may be waitlisted if you continue.</p>
+  {{/session.isFull}}
+
+  <form method="post" action="/sessions/{{session.id}}/book">
+    <button class="btn primary" type="submit">Confirm class booking</button>
+    <a class="btn" href="/courses/{{course.id}}">Back to course</a>
+  </form>
+</article>
+
+{{> footer}}

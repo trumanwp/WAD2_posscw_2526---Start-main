@@ -1,0 +1,46 @@
+{{> head}}
+{{> header}}
+
+<h1>{{title}}</h1>
+
+<form class="stack-form" method="post" action="{{action}}">
+  <label>Title <input type="text" name="title" value="{{course.title}}" required /></label>
+  <label>Level
+    <select name="level">
+      <option value="beginner" {{#course.levelBeginner}}selected{{/course.levelBeginner}}>Beginner</option>
+      <option value="intermediate" {{#course.levelIntermediate}}selected{{/course.levelIntermediate}}>Intermediate</option>
+      <option value="advanced" {{#course.levelAdvanced}}selected{{/course.levelAdvanced}}>Advanced</option>
+    </select>
+  </label>
+  <label>Format
+    <select name="type">
+      <option value="WEEKLY_BLOCK" {{#course.typeWeekly}}selected{{/course.typeWeekly}}>Weekly block</option>
+      <option value="WEEKEND_WORKSHOP" {{#course.typeWeekend}}selected{{/course.typeWeekend}}>Weekend workshop</option>
+    </select>
+  </label>
+  <label class="checkbox">
+    <input type="checkbox" name="allowDropIn" value="true" {{#course.allowDropIn}}checked{{/course.allowDropIn}} />
+    Allow drop-in bookings
+  </label>
+  <label>Start date <input type="date" name="startDate" value="{{course.startDate}}" /></label>
+  <label>End date <input type="date" name="endDate" value="{{course.endDate}}" /></label>
+  <label>Default venue (shown on classes unless overridden)
+    <input type="text" name="location" value="{{course.location}}" placeholder="Studio address" />
+  </label>
+  <label>Default class price (GBP)
+    <input type="number" step="0.01" min="0" name="defaultPriceGbp" value="{{course.defaultPriceGbp}}" />
+  </label>
+  <label>Instructor
+    <select name="instructorId">
+      <option value="">—</option>
+      {{#instructors}}
+      <option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}} ({{email}})</option>
+      {{/instructors}}
+    </select>
+  </label>
+  <label>Description <textarea name="description" rows="5">{{course.description}}</textarea></label>
+  <button class="btn primary" type="submit">Save</button>
+  <a class="btn" href="/organiser">Cancel</a>
+</form>
+
+{{> footer}}

@@ -1,5 +1,6 @@
+import { describe, test, expect, beforeAll } from "vitest";
 import request from "supertest";
-import { app } from "../index.js";
+import { app } from "../app.js";
 import { resetDb } from "./helpers.js";
 
 describe("Health & 404", () => {

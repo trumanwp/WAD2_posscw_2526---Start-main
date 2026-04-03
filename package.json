@@ -6,7 +6,7 @@
         "start": "node index.js",
         "dev": "nodemon index.js",
         "seed": "node seed/seed.js",
-        "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
+        "test": "vitest run"
     },
     "dependencies": {
         "cookie-parser": "^1.4.6",
@@ -17,8 +17,8 @@
         "nedb-promises": "^6.0.3"
     },
     "devDependencies": {
-        "jest": "^29.7.0",
         "nodemon": "^3.1.0",
-        "supertest": "^7.0.0"
+        "supertest": "^7.0.0",
+        "vitest": "^2.1.8"
     }
 }

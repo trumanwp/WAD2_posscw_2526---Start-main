@@ -1,2 +1,6 @@
-{"name":"Fiona","email":"fiona@student.local","role":"student","_id":"cqhGQKxArmgTO1Se"}
+{"name":"Studio Organiser","email":"organiser@studio.local","role":"organiser","passwordHash":"f457e82a7d6908efef4fa0537e0c81a3:ba36b8844afadb5b18c8307bd9cf324ad6578fd2e5806e0100b4d0d4894a57b4b8ed73b164651db3b177f2ab59a87bd8c4bb5230a6ed7105a6b323fb31d7a2d0","_id":"ErEDGRg2svz0zX6U"}
+{"name":"Ava","email":"ava@yoga.local","role":"instructor","_id":"G7ECXf6Gmrhrgd8U"}
+{"name":"Ben","email":"ben@yoga.local","role":"instructor","_id":"JhJKvH7P86UNW46E"}
+{"name":"Fiona","email":"fiona@student.local","role":"student","passwordHash":"15d1a3e2c1cccefaaabe8bd133104dc0:6fb4c793399739b84b371f87ceea7217300fddbde38df4b7b46812053e2c1c60086621874d3a11a27cb68b5650d6807794b37e296382da681ef28da9d762ab83","_id":"aCBd8uByub0MsGMa"}
 {"$$indexCreated":{"fieldName":"email","unique":true,"sparse":false}}
+{"name":"adam bowie","email":"adam@test.com","role":"student","passwordHash":"efca827636378884deb34f351e63d897:cda68447c7be7cfc6a5338404743a27bcae2c665bbfa7c4e472212bde4249cdd4102e350e10fbdf83f0547d9ef0da04fffa0c74f5f8875c9d038dfb27a197dff","_id":"fzuvTBOEOplrmWzY"}

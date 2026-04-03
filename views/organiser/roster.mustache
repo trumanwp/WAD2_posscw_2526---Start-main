@@ -1,0 +1,29 @@
+{{> head}}
+{{> header}}
+
+<h1>Class list</h1>
+<p class="muted">{{course.title}}</p>
+<p class="muted">{{session.start}} – {{session.end}} @ {{session.location}}</p>
+
+<table class="table">
+  <thead>
+    <tr><th>Name</th><th>Email</th><th>Booking</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    {{#participants}}
+    <tr>
+      <td>{{name}}</td>
+      <td>{{email}}</td>
+      <td>{{bookingType}}</td>
+      <td>{{status}}</td>
+    </tr>
+    {{/participants}}
+    {{^participants}}
+    <tr><td colspan="4">No bookings for this class.</td></tr>
+    {{/participants}}
+  </tbody>
+</table>
+
+<p><a href="/organiser/courses/{{course.id}}">← Back to course</a></p>
+
+{{> footer}}

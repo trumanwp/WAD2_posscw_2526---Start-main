@@ -1,5 +1,5 @@
 // tests/booking.test.js
-import { describe, expect, test } from "@jest/globals";
+import { describe, expect, test } from "vitest";
 
 const canReserveAllSessions = (sessions) =>
   sessions.every((s) => (s.bookedCount ?? 0) < (s.capacity ?? 0));

@@ -1,0 +1,55 @@
+{{> head}}
+{{> header}}
+
+<h1>{{course.title}}</h1>
+<p class="muted">{{course.type}} • {{course.level}}</p>
+<p>{{course.description}}</p>
+<p class="muted">Default venue: {{course.location}}</p>
+<p class="muted">Default price (GBP): {{course.defaultPriceGbp}}</p>
+<p class="muted">Instructor: {{course.instructorName}}</p>
+
+<p>
+  <a class="btn" href="/organiser/courses/{{course.id}}/edit">Edit course</a>
+  <a class="btn primary" href="/organiser/courses/{{course.id}}/sessions/new">Add class</a>
+</p>
+
+<form class="inline-danger" method="post" action="/organiser/courses/{{course.id}}/delete" onsubmit="return confirm('Delete this course and all its classes and bookings?');">
+  <button class="btn danger" type="submit">Delete course</button>
+</form>
+
+<h2>Classes</h2>
+<table class="table">
+  <thead>
+    <tr>
+      <th>Start</th>
+      <th>End</th>
+      <th>Capacity</th>
+      <th>Booked</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {{#sessions}}
+    <tr>
+      <td>{{start}}</td>
+      <td>{{end}}</td>
+      <td>{{capacity}}</td>
+      <td>{{booked}}</td>
+      <td>
+        <a href="/organiser/sessions/{{id}}/roster">Class list</a> ·
+        <a href="/organiser/sessions/{{id}}/edit">Edit</a>
+        <form class="inline-form" method="post" action="/organiser/sessions/{{id}}/delete" onsubmit="return confirm('Delete this class?');">
+          <button class="btn link danger" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {{/sessions}}
+    {{^sessions}}
+    <tr><td colspan="5">No classes yet.</td></tr>
+    {{/sessions}}
+  </tbody>
+</table>
+
+<p><a href="/organiser">← Dashboard</a></p>
+
+{{> footer}}

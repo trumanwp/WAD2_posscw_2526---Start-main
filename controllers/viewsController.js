@@ -23,6 +23,21 @@ const fmtDateOnly = (iso) =>
     day: "numeric",
   });
 
+const fmtPrice = (n) => {
+  if (n == null || Number.isNaN(Number(n))) return "—";
+  return `£${Number(n).toFixed(2)}`;
+};
+
+function canUserBook(req) {
+  return Boolean(req.user && req.user.role !== "organiser");
+}
+
+export const aboutPage = (req, res) => {
+  res.render("about", {
+    title: "About the studio",
+  });
+};
+
 export const homePage = async (req, res, next) => {
   try {
     const courses = await CourseModel.list();
@@ -44,7 +59,7 @@ export const homePage = async (req, res, next) => {
         };
       })
     );
-    res.render("home", { title: "Yoga Courses", courses: cards });
+    res.render("home", { title: "Yoga courses", courses: cards });
   } catch (err) {
     next(err);
   }
@@ -60,17 +75,65 @@ export const courseDetailPage = async (req, res, next) => {
         .render("error", { title: "Not found", message: "Course not found" });
 
     const sessions = await SessionModel.listByCourse(courseId);
-    const rows = sessions.map((s) => ({
-      id: s._id,
-      start: fmtDate(s.startDateTime),
-      end: fmtDate(s.endDateTime),
-      capacity: s.capacity,
-      booked: s.bookedCount ?? 0,
-      remaining: Math.max(0, (s.capacity ?? 0) - (s.bookedCount ?? 0)),
-    }));
+    const canBook = canUserBook(req);
+    const rows = sessions.map((s) => {
+      const remaining = Math.max(0, (s.capacity ?? 0) - (s.bookedCount ?? 0));
+      const loc = s.location || course.location || "";
+      return {
+        id: s._id,
+        start: fmtDate(s.startDateTime),
+        end: fmtDate(s.endDateTime),
+        description: s.description || course.description || "",
+        location: loc || "—",
+        price: fmtPrice(s.priceGbp ?? course.defaultPriceGbp),
+        capacity: s.capacity,
+        booked: s.bookedCount ?? 0,
+        remaining,
+        isFull: remaining <= 0,
+      };
+    });
 
     res.render("course", {
       title: course.title,
+      canBook,
+      course: {
+        id: course._id,
+        title: course.title,
+        level: course.level,
+        type: course.type,
+        allowDropIn: course.allowDropIn,
+        startDate: course.startDate ? fmtDateOnly(course.startDate) : "",
+        endDate: course.endDate ? fmtDateOnly(course.endDate) : "",
+        description: course.description,
+        location: course.location || "",
+      },
+      sessions: rows,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const bookCoursePage = async (req, res, next) => {
+  try {
+    const courseId = req.params.id;
+    const course = await CourseModel.findById(courseId);
+    if (!course)
+      return res
+        .status(404)
+        .render("error", { title: "Not found", message: "Course not found" });
+
+    const sessions = await SessionModel.listByCourse(courseId);
+    const rows = sessions.map((s) => {
+      const remaining = Math.max(0, (s.capacity ?? 0) - (s.bookedCount ?? 0));
+      return {
+        start: fmtDate(s.startDateTime),
+        remaining,
+      };
+    });
+
+    res.render("course_book", {
+      title: `Book: ${course.title}`,
       course: {
         id: course._id,
         title: course.title,
@@ -82,6 +145,50 @@ export const courseDetailPage = async (req, res, next) => {
         description: course.description,
       },
       sessions: rows,
+      sessionsCount: sessions.length,
+      notes: "",
+      errors: null,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const bookSessionPage = async (req, res, next) => {
+  try {
+    const sessionId = req.params.id;
+    const session = await SessionModel.findById(sessionId);
+    if (!session)
+      return res
+        .status(404)
+        .render("error", { title: "Not found", message: "Class not found" });
+    const course = await CourseModel.findById(session.courseId);
+    if (!course)
+      return res
+        .status(404)
+        .render("error", { title: "Not found", message: "Course not found" });
+
+    const remaining = Math.max(
+      0,
+      (session.capacity ?? 0) - (session.bookedCount ?? 0)
+    );
+    const loc = session.location || course.location || "";
+
+    res.render("session_book", {
+      title: `Book class · ${course.title}`,
+      course: {
+        id: course._id,
+        title: course.title,
+      },
+      session: {
+        id: session._id,
+        start: fmtDate(session.startDateTime),
+        end: fmtDate(session.endDateTime),
+        location: loc || "—",
+        price: fmtPrice(session.priceGbp ?? course.defaultPriceGbp),
+        remaining,
+        isFull: remaining <= 0,
+      },
     });
   } catch (err) {
     next(err);
@@ -90,6 +197,49 @@ export const courseDetailPage = async (req, res, next) => {
 
 export const postBookCourse = async (req, res, next) => {
   try {
+    if (!canUserBook(req)) {
+      return res.status(403).render("error", {
+        title: "Sign in required",
+        message: "Please register or sign in with a student account to book.",
+      });
+    }
+    const quick = req.body.quick === "1";
+    if (!quick) {
+      const consent = req.body.consent === "on" || req.body.consent === "true";
+      if (!consent) {
+        const courseId = req.params.id;
+        const course = await CourseModel.findById(courseId);
+        if (!course)
+          return res
+            .status(404)
+            .render("error", { title: "Not found", message: "Course not found" });
+        const sessions = await SessionModel.listByCourse(courseId);
+        const rows = sessions.map((s) => {
+          const remaining = Math.max(
+            0,
+            (s.capacity ?? 0) - (s.bookedCount ?? 0)
+          );
+          return { start: fmtDate(s.startDateTime), remaining };
+        });
+        return res.status(400).render("course_book", {
+          title: `Book: ${course.title}`,
+          course: {
+            id: course._id,
+            title: course.title,
+            level: course.level,
+            type: course.type,
+            allowDropIn: course.allowDropIn,
+            startDate: course.startDate ? fmtDateOnly(course.startDate) : "",
+            endDate: course.endDate ? fmtDateOnly(course.endDate) : "",
+            description: course.description,
+          },
+          sessions: rows,
+          sessionsCount: sessions.length,
+          notes: req.body.notes || "",
+          errors: { list: ["Please accept the booking terms to continue."] },
+        });
+      }
+    }
     const courseId = req.params.id;
     const booking = await bookCourseForUser(req.user._id, courseId);
     res.redirect(`/bookings/${booking._id}?status=${booking.status}`);
@@ -102,6 +252,12 @@ export const postBookCourse = async (req, res, next) => {
 
 export const postBookSession = async (req, res, next) => {
   try {
+    if (!canUserBook(req)) {
+      return res.status(403).render("error", {
+        title: "Sign in required",
+        message: "Please register or sign in with a student account to book.",
+      });
+    }
     const sessionId = req.params.id;
     const booking = await bookSessionForUser(req.user._id, sessionId);
     res.redirect(`/bookings/${booking._id}?status=${booking.status}`);
