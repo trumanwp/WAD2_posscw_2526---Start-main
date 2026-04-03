@@ -7,8 +7,10 @@ if (process.env.NODE_ENV !== "test") {
   const PORT = process.env.PORT || 3000;
   initDb()
     .then(() => {
-      const server = app.listen(PORT, () =>
-        console.log(`Yoga booking running on http://localhost:${PORT}`)
+      // Render / Docker / PaaS: must bind to all interfaces, not only loopback
+      const HOST = process.env.HOST || "0.0.0.0";
+      const server = app.listen(PORT, HOST, () =>
+        console.log(`Yoga booking listening on ${HOST}:${PORT}`)
       );
       server.on("error", (err) => {
         if (err.code === "EADDRINUSE") {

@@ -18,6 +18,11 @@ const __dirname = path.dirname(__filename);
 
 export const app = express();
 
+// Behind Render / other reverse proxies (HTTPS, correct client IP for cookies)
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+
 app.engine(
   "mustache",
   mustacheExpress(path.join(__dirname, "views", "partials"), ".mustache")
